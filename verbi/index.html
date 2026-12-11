@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191815" media="(prefers-color-scheme: dark)">
+<title>Verbi irregolari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f3eee3;
+  --sheet: #fbf8f1;
+  --ink: #1d1b18;
+  --muted: #6d665a;
+  --rule: #d8cfbd;
+  --accent: #b8322a;
+  --ok: #2e6a3b;
+  --ok-bg: #e3eedf;
+  --bad-bg: #f6e1dc;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #191815;
+    --sheet: #22201c;
+    --ink: #ece5d6;
+    --muted: #a39b8b;
+    --rule: #3b372f;
+    --accent: #e2685b;
+    --ok: #86c191;
+    --ok-bg: #1f2e22;
+    --bad-bg: #36201c;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.45 var(--sans);
+  min-height: 100dvh;
+}
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px calc(112px + env(safe-area-inset-bottom));
+}
+.eyebrow {
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -.01em;
+  margin: 6px 0 8px;
+}
+h1 .mark { color: var(--accent); }
+.lead { color: var(--muted); margin: 0 0 28px; }
+.section { margin: 0 0 24px; }
+.section > .eyebrow { margin-bottom: 10px; display: block; }
+
+/* choice tiles */
+.choices { display: grid; gap: 10px; }
+.choices.row { grid-template-columns: repeat(3, 1fr); }
+.choice {
+  text-align: left;
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  padding: 14px 16px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.choices.row .choice { text-align: center; font-weight: 700; }
+.choice b { display: block; font-size: 18px; }
+.choice span { color: var(--muted); font-size: 15px; }
+.choice[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.choice[aria-pressed="true"] b::after { content: "  ✓"; color: var(--accent); }
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+}
+.btn:disabled { opacity: .35; cursor: default; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn + .btn { margin-top: 10px; }
+.review-link {
+  display: block; width: 100%;
+  margin-top: 14px; padding: 12px;
+  background: none; border: 0;
+  color: var(--accent); font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* bottom action bar */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.bar .inner { max-width: 448px; margin: 0 auto; }
+
+/* quiz */
+.top { display: flex; justify-content: space-between; align-items: baseline; }
+.top .quit {
+  background: none; border: 0; padding: 8px 0 8px 12px; min-height: 44px;
+  color: var(--muted); cursor: pointer; font-size: 15px;
+}
+.progress { height: 3px; background: var(--rule); margin: 6px 0 22px; }
+.progress i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  padding: 18px 16px 8px 50px;
+  position: relative;
+}
+/* notebook margin line */
+.card::before {
+  content: ""; position: absolute; left: 34px; top: 0; bottom: 0;
+  width: 1.5px; background: var(--accent); opacity: .45;
+}
+.base {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(32px, 11vw, 58px);
+  line-height: 1.05;
+  margin: 2px 0 14px;
+  overflow-wrap: anywhere;
+}
+.retry-tag {
+  display: inline-block; margin-left: 8px;
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 1px 6px;
+  vertical-align: middle;
+}
+.slot {
+  display: grid; grid-template-columns: 1fr; width: 100%;
+  text-align: left;
+  background: none;
+  border: 0; border-top: 1px solid var(--rule);
+  padding: 10px 0 12px;
+  min-height: 60px;
+  cursor: pointer;
+  position: relative;
+}
+.slot .lbl { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.slot .val { font-size: 20px; font-weight: 700; min-height: 29px; }
+.slot .val:empty::before { content: "—"; color: var(--rule); font-weight: 400; }
+.slot.active .lbl { color: var(--accent); }
+.slot.active::before {
+  content: ""; position: absolute; left: -17.5px; top: 12px; bottom: 12px; width: 4px; border-radius: 2px; background: var(--accent);
+}
+.slot.ok .val { color: var(--ok); }
+.slot.bad .val { color: var(--accent); text-decoration: line-through; text-decoration-thickness: 2px; }
+.slot .fix { font-size: 17px; color: var(--ink); font-weight: 700; }
+.slot .fix::before { content: "→ "; color: var(--ok); }
+.slot.ok, .slot.bad { cursor: default; }
+
+.options-head { margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  padding: 9px 13px;
+  min-height: 44px;
+  font-size: 17px;
+  cursor: pointer;
+  max-width: 100%;
+  text-align: left;
+}
+.opt:active { border-color: var(--ink); }
+.opt.picked { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+.verdict {
+  margin: 20px 0 0; padding: 12px 14px; border-radius: 6px; font-weight: 700;
+}
+.verdict.ok { background: var(--ok-bg); color: var(--ok); }
+.verdict.bad { background: var(--bad-bg); color: var(--accent); }
+
+/* end */
+.score {
+  font-family: var(--serif); font-weight: 700;
+  font-size: 76px; line-height: 1; margin: 10px 0 4px;
+}
+.score small { font-size: 36px; color: var(--muted); font-weight: 500; }
+.wrong-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.wrong-list li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.wrong-list b { font-family: var(--serif); font-size: 22px; }
+.wrong-list span { display: block; color: var(--muted); }
+.all-good { font-family: var(--serif); font-size: 22px; }
+
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="app" id="app"></main>
+<div class="bar" id="bar" hidden><div class="inner" id="bar-inner"></div></div>
+<script id="logic">
+const VERBS = [
+  {"base": "be", "ps": "was / were", "pp": "been", "it": "essere"},
+  {"base": "become", "ps": "became", "pp": "become", "it": "diventare"},
+  {"base": "begin", "ps": "began", "pp": "begun", "it": "iniziare, cominciare"},
+  {"base": "bite", "ps": "bit", "pp": "bitten", "it": "mordere"},
+  {"base": "blow", "ps": "blew", "pp": "blown, blowed", "it": "soffiare"},
+  {"base": "break", "ps": "broke", "pp": "broken", "it": "rompere"},
+  {"base": "bring", "ps": "brought", "pp": "brought", "it": "portare"},
+  {"base": "build", "ps": "built", "pp": "built", "it": "costruire"},
+  {"base": "burn", "ps": "burnt, burned", "pp": "burnt, burned", "it": "bruciare"},
+  {"base": "buy", "ps": "bought", "pp": "bought", "it": "comprare"},
+  {"base": "catch", "ps": "caught", "pp": "caught", "it": "prendere, afferrare"},
+  {"base": "choose", "ps": "chose", "pp": "chosen", "it": "scegliere"},
+  {"base": "come", "ps": "came", "pp": "come", "it": "venire"},
+  {"base": "cost", "ps": "cost", "pp": "cost", "it": "costare"},
+  {"base": "cut", "ps": "cut", "pp": "cut", "it": "tagliare"},
+  {"base": "do", "ps": "did", "pp": "done", "it": "fare"},
+  {"base": "draw", "ps": "drew", "pp": "drawn", "it": "disegnare"},
+  {"base": "drink", "ps": "drank", "pp": "drunk", "it": "bere"},
+  {"base": "drive", "ps": "drove", "pp": "driven", "it": "guidare"},
+  {"base": "eat", "ps": "ate", "pp": "eaten", "it": "mangiare"},
+  {"base": "fall", "ps": "fell", "pp": "fallen", "it": "cadere"},
+  {"base": "feed", "ps": "fed", "pp": "fed", "it": "nutrire, dare da mangiare"},
+  {"base": "feel", "ps": "felt", "pp": "felt", "it": "sentire, sentirsi"},
+  {"base": "fight", "ps": "fought", "pp": "fought", "it": "combattere, litigare"},
+  {"base": "find", "ps": "found", "pp": "found", "it": "trovare"},
+  {"base": "fly", "ps": "flew", "pp": "flown", "it": "volare"},
+  {"base": "forget", "ps": "forgot", "pp": "forgotten", "it": "dimenticare"},
+  {"base": "forgive", "ps": "forgave", "pp": "forgiven", "it": "perdonare"},
+  {"base": "get", "ps": "got", "pp": "got", "it": "ottenere, prendere, diventare"},
+  {"base": "give", "ps": "gave", "pp": "given", "it": "dare"},
+  {"base": "go", "ps": "went", "pp": "gone", "it": "andare"},
+  {"base": "grow", "ps": "grew", "pp": "grown", "it": "crescere, coltivare"},
+  {"base": "have", "ps": "had", "pp": "had", "it": "avere"},
+  {"base": "hear", "ps": "heard", "pp": "heard", "it": "sentire, udire"},
+  {"base": "hit", "ps": "hit", "pp": "hit", "it": "colpire"},
+  {"base": "hold", "ps": "held", "pp": "held", "it": "tenere"},
+  {"base": "hurt", "ps": "hurt", "pp": "hurt", "it": "ferire, fare male"},
+  {"base": "keep", "ps": "kept", "pp": "kept", "it": "tenere, conservare"},
+  {"base": "know", "ps": "knew", "pp": "known", "it": "sapere, conoscere"},
+  {"base": "learn", "ps": "learnt, learned", "pp": "learnt, learned", "it": "imparare"},
+  {"base": "leave", "ps": "left", "pp": "left", "it": "lasciare, partire"},
+  {"base": "let", "ps": "let", "pp": "let", "it": "lasciare, permettere"},
+  {"base": "lose", "ps": "lost", "pp": "lost", "it": "perdere"},
+  {"base": "make", "ps": "made", "pp": "made", "it": "fare, costruire"},
+  {"base": "mean", "ps": "meant", "pp": "meant", "it": "significare, intendere"},
+  {"base": "meet", "ps": "met", "pp": "met", "it": "incontrare, conoscere"},
+  {"base": "pay", "ps": "paid", "pp": "paid", "it": "pagare"},
+  {"base": "put", "ps": "put", "pp": "put", "it": "mettere"},
+  {"base": "read", "ps": "read", "pp": "read", "it": "leggere"},
+  {"base": "ride", "ps": "rode", "pp": "ridden", "it": "cavalcare, andare (in bici/moto)"},
+  {"base": "ring", "ps": "rang", "pp": "rung", "it": "suonare, telefonare"},
+  {"base": "run", "ps": "ran", "pp": "run", "it": "correre"},
+  {"base": "say", "ps": "said", "pp": "said", "it": "dire"},
+  {"base": "see", "ps": "saw", "pp": "seen", "it": "vedere"},
+  {"base": "sell", "ps": "sold", "pp": "sold", "it": "vendere"},
+  {"base": "send", "ps": "sent", "pp": "sent", "it": "mandare, spedire"},
+  {"base": "set", "ps": "set", "pp": "set", "it": "fissare, impostare, apparecchiare"},
+  {"base": "shine", "ps": "shone", "pp": "shone", "it": "splendere, brillare"},
+  {"base": "show", "ps": "showed", "pp": "shown, showed", "it": "mostrare"},
+  {"base": "shut", "ps": "shut", "pp": "shut", "it": "chiudere"},
+  {"base": "sing", "ps": "sang", "pp": "sung", "it": "cantare"},
+  {"base": "sit", "ps": "sat", "pp": "sat", "it": "sedersi, stare seduto"},
+  {"base": "sleep", "ps": "slept", "pp": "slept", "it": "dormire"},
+  {"base": "smell", "ps": "smelt, smelled", "pp": "smelt, smelled", "it": "annusare, avere odore"},
+  {"base": "speak", "ps": "spoke", "pp": "spoken", "it": "parlare"},
+  {"base": "spell", "ps": "spelt, spelled", "pp": "spelt, spelled", "it": "fare lo spelling, compitare"},
+  {"base": "spend", "ps": "spent", "pp": "spent", "it": "spendere, trascorrere"},
+  {"base": "spin", "ps": "spun", "pp": "spun", "it": "girare, far ruotare"},
+  {"base": "spread", "ps": "spread", "pp": "spread", "it": "spargere, diffondere"},
+  {"base": "stand", "ps": "stood", "pp": "stood", "it": "stare in piedi"},
+  {"base": "steal", "ps": "stole", "pp": "stolen", "it": "rubare"},
+  {"base": "swim", "ps": "swam", "pp": "swum", "it": "nuotare"},
+  {"base": "take", "ps": "took", "pp": "taken", "it": "prendere"},
+  {"base": "teach", "ps": "taught", "pp": "taught", "it": "insegnare"},
+  {"base": "tell", "ps": "told", "pp": "told", "it": "dire, raccontare"},
+  {"base": "think", "ps": "thought", "pp": "thought", "it": "pensare"},
+  {"base": "throw", "ps": "threw", "pp": "thrown", "it": "lanciare, gettare"},
+  {"base": "understand", "ps": "understood", "pp": "understood", "it": "capire"},
+  {"base": "wake", "ps": "woke", "pp": "woken", "it": "svegliarsi, svegliare"},
+  {"base": "wear", "ps": "wore", "pp": "worn", "it": "indossare, portare (vestiti)"},
+  {"base": "win", "ps": "won", "pp": "won", "it": "vincere"},
+  {"base": "write", "ps": "wrote", "pp": "written", "it": "scrivere"}
+];
+const REDUCED_COUNT = 43;
+const STATS_KEY = 'verbi.stats.v1';
+
+function verbList(kind) {
+  return kind === 'ridotta' ? VERBS.slice(0, REDUCED_COUNT) : VERBS.slice();
+}
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function senses(s) {
+  return s.replace(/\(.*?\)/g, '').split(',').map(x => x.trim()).filter(Boolean);
+}
+
+function firstForm(s) { return s.split(/,|\//)[0].trim().toLowerCase(); }
+
+function similarity(a, b) {
+  a = firstForm(a); b = firstForm(b);
+  let n = 0;
+  while (n < a.length && n < b.length && a[a.length - 1 - n] === b[b.length - 1 - n]) n++;
+  return n * 2 + (a[0] === b[0] ? 1 : 0);
+}
+
+const MAX_OPTIONS = 20;
+const SIMILAR_SLOTS = 10;
+
+function buildOptions(verb, field, list, rng) {
+  const correct = verb[field];
+  const pool = [...new Set(list.map(v => v[field]))].filter(t => t !== correct);
+  let picked;
+  if (field === 'it') {
+    // drop distractors sharing a meaning with the answer (e.g. "dire" vs "dire, raccontare")
+    const mine = senses(correct);
+    const safe = pool.filter(t => !senses(t).some(x => mine.includes(x)));
+    picked = shuffle(safe, rng).slice(0, MAX_OPTIONS - 1);
+  } else {
+    // most similar first (ties broken randomly), rest random
+    const ranked = shuffle(pool, rng)
+      .map(t => ({ t, s: similarity(t, correct) }))
+      .sort((x, y) => y.s - x.s);
+    const similar = ranked.filter(x => x.s >= 2).slice(0, SIMILAR_SLOTS).map(x => x.t);
+    const rest = shuffle(pool.filter(t => !similar.includes(t)), rng);
+    picked = similar.concat(rest).slice(0, MAX_OPTIONS - 1);
+  }
+  return shuffle(picked.concat([correct]), rng);
+}
+
+function newSession(list, size, rng, focusBases) {
+  let queue = shuffle(list, rng);
+  if (focusBases && focusBases.length) queue = queue.filter(v => focusBases.includes(v.base));
+  else if (size !== 'tutti') queue = queue.slice(0, size);
+  return { queue, total: queue.length, retried: new Set(), index: 0, correct: 0, wrong: [] };
+}
+
+function answer(session, verb, picks) {
+  const fields = { ps: picks.ps === verb.ps, pp: picks.pp === verb.pp, it: picks.it === verb.it };
+  const ok = fields.ps && fields.pp && fields.it;
+  const isRetry = session.retried.has(verb.base);
+  if (ok) {
+    if (!isRetry) session.correct++;
+  } else {
+    if (!session.wrong.includes(verb)) session.wrong.push(verb);
+    if (!isRetry) { session.retried.add(verb.base); session.queue.push(verb); }
+  }
+  return { ok, fields };
+}
+
+function storage() {
+  try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; }
+}
+function loadStats() {
+  try { const s = storage(); return (s && JSON.parse(s.getItem(STATS_KEY))) || {}; } catch (e) { return {}; }
+}
+function saveStats(stats) {
+  try { const s = storage(); if (s) s.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { /* ignore */ }
+}
+function mostWrong(stats, list, n) {
+  return list.map(v => v.base).filter(b => (stats[b] || 0) > 0)
+    .sort((a, b) => stats[b] - stats[a]).slice(0, n);
+}
+</script>
+<script id="ui">
+(function () {
+  const PREFS_KEY = 'verbi.prefs.v1';
+  const FIELDS = [
+    { key: 'ps', label: 'Past simple' },
+    { key: 'pp', label: 'Past participle' },
+    { key: 'it', label: 'Traduzione' },
+  ];
+  const app = document.getElementById('app');
+  const bar = document.getElementById('bar');
+  const barInner = document.getElementById('bar-inner');
+
+  function loadPrefs() {
+    try { const s = storage(); return (s && JSON.parse(s.getItem(PREFS_KEY))) || {}; } catch (e) { return {}; }
+  }
+  function savePrefs(p) {
+    try { const s = storage(); if (s) s.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+  function setBar(html) {
+    if (html) { barInner.innerHTML = html; bar.hidden = false; }
+    else { barInner.innerHTML = ''; bar.hidden = true; }
+    // keep the end of the page scrollable above the fixed bar
+    app.style.paddingBottom = (bar.hidden ? 20 : bar.offsetHeight + 24) + 'px';
+  }
+
+  const prefs = Object.assign({ kind: 'ridotta', size: 10 }, loadPrefs());
+  let quiz = null; // { session, kind, verb, options, picks, active, checked, result }
+
+  /* ---------- start ---------- */
+  function renderStart() {
+    quiz = null;
+    const stats = loadStats();
+    const focus = mostWrong(stats, verbList(prefs.kind), 10);
+    const sizes = [10, 20, 'tutti'];
+    app.innerHTML = `
+      <div class="eyebrow">Esercizio</div>
+      <h1>Verbi irregolari<span class="mark">.</span></h1>
+      <p class="lead">Per ogni verbo scegli past simple, past participle e traduzione.</p>
+      <div class="section">
+        <span class="eyebrow">Elenco</span>
+        <div class="choices">
+          <button class="choice" data-kind="ridotta" aria-pressed="${prefs.kind === 'ridotta'}">
+            <b>Ridotto</b><span>${REDUCED_COUNT} verbi, da <i>be</i> a <i>lose</i></span>
+          </button>
+          <button class="choice" data-kind="completa" aria-pressed="${prefs.kind === 'completa'}">
+            <b>Completo</b><span>${VERBS.length} verbi, da <i>be</i> a <i>write</i></span>
+          </button>
+        </div>
+      </div>
+      <div class="section">
+        <span class="eyebrow">Quanti verbi</span>
+        <div class="choices row">
+          ${sizes.map(s => `<button class="choice" data-size="${s}" aria-pressed="${prefs.size === s}">${s === 'tutti' ? 'Tutti' : s}</button>`).join('')}
+        </div>
+      </div>
+      ${focus.length ? `<button class="review-link" id="review">Ripassa i ${focus.length === 1 ? 'verbo' : focus.length + ' verbi'} che sbagli più spesso</button>` : ''}
+    `;
+    app.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
+      prefs.kind = b.dataset.kind; savePrefs(prefs); renderStart();
+    });
+    app.querySelectorAll('[data-size]').forEach(b => b.onclick = () => {
+      prefs.size = b.dataset.size === 'tutti' ? 'tutti' : Number(b.dataset.size); savePrefs(prefs); renderStart();
+    });
+    const review = document.getElementById('review');
+    if (review) review.onclick = () => start(focus);
+    setBar('<button class="btn" id="go">Inizia</button>');
+    document.getElementById('go').onclick = () => start();
+  }
+
+  function start(focusBases) {
+    const list = verbList(prefs.kind);
+    quiz = { session: newSession(list, prefs.size, Math.random, focusBases), list };
+    loadVerb();
+  }
+
+  /* ---------- quiz ---------- */
+  function loadVerb() {
+    const s = quiz.session;
+    const verb = s.queue[s.index];
+    quiz.verb = verb;
+    quiz.picks = {};
+    quiz.checked = false;
+    quiz.result = null;
+    quiz.active = 'ps';
+    quiz.options = {};
+    FIELDS.forEach(f => { quiz.options[f.key] = buildOptions(verb, f.key, quiz.list, Math.random); });
+    renderQuiz();
+    window.scrollTo(0, 0);
+  }
+
+  function renderQuiz() {
+    const s = quiz.session, v = quiz.verb;
+    const n = s.queue.length, i = s.index + 1;
+    const isRetry = s.index >= s.total;
+    const slots = FIELDS.map(f => {
+      const val = quiz.picks[f.key] || '';
+      let cls = 'slot', extra = '';
+      if (quiz.checked) {
+        const ok = quiz.result.fields[f.key];
+        cls += ok ? ' ok' : ' bad';
+        if (!ok) extra = `<span class="fix">${esc(v[f.key])}</span>`;
+      } else if (quiz.active === f.key) cls += ' active';
+      return `<button class="${cls}" data-field="${f.key}" ${quiz.checked ? 'disabled' : ''}>
+        <span class="lbl">${f.label}</span><span class="val">${esc(val)}</span>${extra}</button>`;
+    }).join('');
+
+    let below = '';
+    if (!quiz.checked) {
+      const field = FIELDS.find(f => f.key === quiz.active);
+      below = `
+        <div class="options-head"><span class="eyebrow">Scegli: ${field.label}</span></div>
+        <div class="options">
+          ${quiz.options[field.key].map(o => `<button class="opt${quiz.picks[field.key] === o ? ' picked' : ''}" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}
+        </div>`;
+    } else {
+      below = quiz.result.ok
+        ? `<div class="verdict ok">Giusto!</div>`
+        : `<div class="verdict bad">${isRetry ? 'Ancora da ripassare.' : 'Lo ritroverai alla fine.'}</div>`;
+    }
+
+    app.innerHTML = `
+      <div class="top">
+        <span class="eyebrow">Verbo ${i} di ${n}</span>
+        <button class="quit" id="quit">Esci</button>
+      </div>
+      <div class="progress"><i style="width:${Math.round((s.index / n) * 100)}%"></i></div>
+      <div class="card">
+        <div class="eyebrow">Base form${isRetry ? '<span class="retry-tag">ripasso</span>' : ''}</div>
+        <div class="base" lang="en">${esc(v.base)}</div>
+        ${slots}
+      </div>
+      ${below}
+    `;
+    document.getElementById('quit').onclick = renderStart;
+    app.querySelectorAll('[data-field]').forEach(b => b.onclick = () => {
+      if (quiz.checked) return;
+      quiz.active = b.dataset.field; renderQuiz();
+    });
+    app.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => pick(b.dataset.opt));
+
+    const filled = FIELDS.every(f => quiz.picks[f.key]);
+    if (quiz.checked) {
+      const last = s.index + 1 >= s.queue.length;
+      setBar(`<button class="btn" id="next">${last ? 'Vedi il risultato' : 'Avanti'}</button>`);
+      document.getElementById('next').onclick = next;
+    } else {
+      setBar(`<button class="btn" id="check" ${filled ? '' : 'disabled'}>Controlla</button>`);
+      document.getElementById('check').onclick = check;
+    }
+  }
+
+  function pick(value) {
+    quiz.picks[quiz.active] = value;
+    const nextEmpty = FIELDS.find(f => !quiz.picks[f.key]);
+    if (nextEmpty) quiz.active = nextEmpty.key;
+    renderQuiz();
+  }
+
+  function check() {
+    quiz.result = answer(quiz.session, quiz.verb, quiz.picks);
+    quiz.checked = true;
+    if (!quiz.result.ok) {
+      const stats = loadStats();
+      stats[quiz.verb.base] = (stats[quiz.verb.base] || 0) + 1;
+      saveStats(stats);
+    }
+    renderQuiz();
+  }
+
+  function next() {
+    const s = quiz.session;
+    s.index++;
+    if (s.index >= s.queue.length) renderEnd();
+    else loadVerb();
+  }
+
+  /* ---------- end ---------- */
+  function renderEnd() {
+    const s = quiz.session;
+    const wrong = s.wrong;
+    app.innerHTML = `
+      <div class="eyebrow">Risultato</div>
+      <div class="score">${s.correct}<small> / ${s.total}</small></div>
+      <p class="lead">${s.correct === s.total ? 'Tutti giusti al primo colpo.' : 'Giusti al primo colpo.'}</p>
+      ${wrong.length ? `
+        <div class="section">
+          <span class="eyebrow">Da ripassare</span>
+          <ul class="wrong-list">
+            ${wrong.map(v => `<li><b lang="en">${esc(v.base)}</b><span lang="en">${esc(v.ps)} · ${esc(v.pp)}</span><span>${esc(v.it)}</span></li>`).join('')}
+          </ul>
+        </div>` : '<p class="all-good">Nessun errore. Ottimo lavoro.</p>'}
+    `;
+    setBar('<button class="btn" id="again">Ricomincia</button><button class="btn ghost" id="home">Torna all\'inizio</button>');
+    document.getElementById('again').onclick = () => start();
+    document.getElementById('home').onclick = renderStart;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- demo states for screenshots ---------- */
+  const h = location.hash;
+  if (h.startsWith('#demo')) {
+    start();
+    const v = quiz.verb;
+    if (h === '#demo-check' || h === '#demo-end') {
+      quiz.picks = { ps: v.ps, pp: quiz.options.pp.find(o => o !== v.pp), it: v.it };
+      check();
+      if (h === '#demo-end') {
+        while (quiz.session.index + 1 < quiz.session.queue.length) {
+          next(); quiz.picks = { ps: quiz.verb.ps, pp: quiz.verb.pp, it: quiz.verb.it }; check();
+        }
+        next();
+      }
+    } else if (h === '#demo-long') {
+      const g = VERBS.find(x => x.base === 'get');
+      quiz.verb = g; quiz.options.it = buildOptions(g, 'it', quiz.list, Math.random);
+      quiz.picks = { ps: g.ps, pp: g.pp }; quiz.active = 'it'; renderQuiz();
+    }
+  } else {
+    renderStart();
+  }
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
+  }
+})();
+</script>
+</body>
+</html>
